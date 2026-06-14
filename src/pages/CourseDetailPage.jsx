@@ -1,22 +1,51 @@
-import { Link, useParams, useNavigate } from "react-router";
-import { courses } from "../data/courses";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router";
+
+import { getCourseById } from "../api/courseService";
+import LoadingState from "../components/LoadingState";
+import ErrorState from "../components/ErrorState";
 
 function CourseDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const course = courses.find((course) => course.id === Number(id));
+  const [course, setCourse] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  if (!course) {
+  async function loadCourseDetail() {
+    try {
+      setIsLoading(true);
+      setError("");
+
+      const data = await getCourseById(id);
+
+      setCourse(data);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadCourseDetail();
+  }, [id]);
+
+  if (isLoading) {
     return (
       <section className="page">
-        <h1>Curso no encontrado</h1>
+        <LoadingState message="Cargando detalle del curso..." />
+      </section>
+    );
+  }
 
-        <p>
-          El curso que estás buscando no existe o ya no se encuentra disponible.
-        </p>
+  if (error) {
+    return (
+      <section className="page">
+        <ErrorState message={error} onRetry={loadCourseDetail} />
 
-        <button className="button" onClick={() => navigate("/courses")}>
+        <button className="button secondary" onClick={() => navigate("/courses")}>
           Volver a cursos
         </button>
       </section>
@@ -42,6 +71,15 @@ function CourseDetailPage() {
           </li>
           <li>
             <strong>Duración:</strong> {course.duration}
+          </li>
+          <li>
+            <strong>Precio:</strong> ${course.price.toLocaleString("es-CO")}
+          </li>
+          <li>
+            <strong>Calificación:</strong> {course.rating}
+          </li>
+          <li>
+            <strong>Estudiantes:</strong> {course.students}
           </li>
         </ul>
 

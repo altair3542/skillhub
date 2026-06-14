@@ -10,12 +10,14 @@ function CourseCard({ course }) {
       <p>{course.description}</p>
 
       <div className="course-info">
-        <span> Nivel: {course.level}</span>
+        <span>Nivel: {course.level}</span>
         <span>Duración: {course.duration}</span>
+        <span>Estudiantes: {course.students}</span>
+        <span>Calificación: {course.rating}</span>
       </div>
 
-      <Link to={`/courses/${course.id}`} className="button">
-        Ver detalles
+      <Link to={`/courses/${course.id}`} className="button secondary">
+        Ver detalle
       </Link>
     </article>
   );
